@@ -4,7 +4,7 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 export async function hashPw(pw,salt=crypto.getRandomValues(new Uint8Array(16))){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return hex(salt)+':'+hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:100000},k,256))}
 export async function checkPw(pw,st){const salt=new Uint8Array(st.split(':')[0].match(/../g).map(h=>parseInt(h,16)));return(await hashPw(pw,salt))===st}
-export const round=n=>Math.round(n*100)/100;
+export const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
 const str=(v,m=500)=>String(v??'').trim().slice(0,m);
 const FP=`COALESCE((SELECT new_price FROM offers o WHERE o.product_id=p.id AND o.is_active=1 AND (o.starts_at IS NULL OR o.starts_at<=datetime('now')) AND (o.ends_at IS NULL OR o.ends_at>=datetime('now'))),p.price)`;
