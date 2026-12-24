@@ -26,7 +26,9 @@ async function createOrder(env,b,cid){
  for(const it of b.items){const q=round(num(it.qty));if(!(q>0)||q>10000)return J({error:'كمية غير صالحة'},400);
   const p=await env.DB.prepare(PSEL+` WHERE p.id=?1 AND p.is_active=1`).bind(num(it.id)).first();
   if(!p)return J({error:'منتج غير متاح'},400);
-  if(q<p.min_qty)return J({error:`أقل كمية لمنتج ${p.name} هي ${p.min_qty} ${p.unit}`},400);\n  if(p.max_qty>0&&q>p.max_qty)return J({error:`أقصى كمية لمنتج ${p.name} هي ${p.max_qty} ${p.unit}`},400);\n  if(Math.abs(q/p.step-Math.round(q/p.step))>1e-6)return J({error:`الكمية لـ ${p.name} يجب أن تكون من مضاعفات ${p.step}`},400);
+  if(q<p.min_qty)return J({error:`أقل كمية لمنتج ${p.name} هي ${p.min_qty} ${p.unit}`},400);
+  if(p.max_qty>0&&q>p.max_qty)return J({error:`أقصى كمية لمنتج ${p.name} هي ${p.max_qty} ${p.unit}`},400);
+  if(Math.abs(q/p.step-Math.round(q/p.step))>1e-6)return J({error:`الكمية لـ ${p.name} يجب أن تكون من مضاعفات ${p.step}`},400);
   if(p.track_stock&&p.stock<q)return J({error:`المخزون غير كافٍ: ${p.name}`},409);
   const lt=round(p.final_price*q);sub+=lt;items.push({p,q,lt});}
  sub=round(sub);const total=round(sub+fee);
