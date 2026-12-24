@@ -1,5 +1,28 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الإدارة</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/common.css">
-<style>body{display:flex;min-height:100vh}nav{background:linear-gradient(180deg,#17212b,#243b53);width:220px;padding:14px;display:flex;flex-direction:column;gap:6px}nav button{background:none;border:0;color:#cfd8e3;text-align:right;padding:10px;border-radius:8px;cursor:pointer}nav button.on{background:var(--accent);color:#fff}#m{flex:1;padding:clamp(12px,2vw,28px);overflow:auto;max-width:1600px;margin:auto;width:100%}#m h3{font-size:22px;margin:8px 0 18px}#m .card{margin:12px 0}nav button{font-weight:600}table{min-width:650px} .card{overflow-x:auto}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stats b{font-size:22px;color:var(--primary)}.bar{background:var(--accent);height:14px;border-radius:6px}label{font-size:13px}@media(max-width:700px){body{flex-direction:column}nav{width:auto;flex-direction:row;overflow:auto}}@media print{nav,.np{display:none}}</style></head><body>
+<style>
+:root{--admin-green:#123f32;--admin-green2:#1b5945;--admin-gold:#c5a45c;--admin-bg:#f5f4ed;--admin-text:#34443a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--admin-bg);color:var(--admin-text);font-family:inherit;display:flex;flex-direction:column}
+.admin-head{height:78px;background:var(--admin-green);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,42px);border-bottom:4px solid var(--admin-gold);position:sticky;top:0;z-index:20}
+.admin-brand{font-size:23px;font-weight:900;display:flex;align-items:center;gap:10px}.admin-brand small{display:block;font-size:12px;color:#e4d2a4;font-weight:600}
+.admin-head a{color:#fff;text-decoration:none;border:1px solid #927b47;border-radius:14px;padding:10px 18px}
+nav{background:#fff;display:flex;align-items:stretch;justify-content:center;gap:6px;padding:10px 14px;border-bottom:1px solid #e8e2d4;box-shadow:0 3px 12px #243b5310;z-index:15}
+nav button{background:transparent;border:0;color:#657269;text-align:center;padding:10px 14px;border-radius:16px;cursor:pointer;font-weight:800;min-width:92px}
+nav button.on{background:#f3eddf;color:#735a26;box-shadow:inset 0 3px 0 var(--admin-gold)}
+#m{flex:1;padding:clamp(14px,3vw,30px);overflow:auto;max-width:1500px;margin:0 auto;width:100%;padding-bottom:36px}
+#m h3{font-size:23px;margin:8px 0 20px;color:var(--admin-green);font-weight:900}
+#m .card{margin:14px 0;background:#fff;border:1px solid #e6e0d3;border-radius:22px;padding:clamp(16px,2.5vw,28px);box-shadow:0 8px 26px #273b2c0a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.stats .card{margin:0}.stats b{font-size:25px;color:var(--admin-green)}
+.bar{background:linear-gradient(90deg,var(--admin-green2),var(--admin-gold));height:14px;border-radius:8px}
+label{display:block;font-size:15px;font-weight:800;color:#46574b;margin:16px 0 8px}
+input,select,textarea{width:100%;min-height:54px;padding:12px 15px;border:1.5px solid #d9e1d9;border-radius:16px;background:#fff;color:#34443a;font:inherit;font-size:16px;outline:none}
+textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--admin-gold);box-shadow:0 0 0 3px #c5a45c22}
+input[type=checkbox]{width:auto;min-height:0;accent-color:var(--admin-green)}input[type=file]{padding:10px;background:#faf9f5}
+.btn{background:var(--admin-green);color:#fff;border:0;border-radius:13px;padding:12px 20px;font-weight:800;cursor:pointer}.btn.ghost{background:#f2eddf;color:#67542a}.btn.red{background:#a63b3b}
+table{width:100%;min-width:650px;border-collapse:collapse}th,td{padding:13px 12px;border-bottom:1px solid #eee9df;text-align:right}th{color:var(--admin-green);background:#f8f6ef}
+.card{overflow-x:auto}.toast{position:fixed;top:90px;left:16px;background:#173f32;color:#fff;padding:12px 18px;border-radius:12px;z-index:99}
+@media(max-width:700px){body{padding-bottom:88px}.admin-head{height:70px;padding:10px 16px}.admin-brand{font-size:20px}nav{position:fixed;bottom:0;left:0;right:0;height:78px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px;border-top:1px solid #e4dece;border-bottom:0;box-shadow:0 -5px 22px #172b2015;overflow-x:auto}nav button{flex:1;min-width:0;padding:8px 3px;font-size:11px;white-space:nowrap;border-radius:14px}#m{padding:14px 12px 28px}#m h3{font-size:21px}#m .card{border-radius:19px;padding:16px;margin:12px 0}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats .card{font-size:13px}.stats b{font-size:21px}input,select,textarea{min-height:55px;font-size:16px}}
+@media print{nav,.admin-head,.np{display:none}body{padding:0}}
+</style></head><body>
 <nav id="nav" hidden></nav><div id="m"><div class="card" style="max-width:340px;margin:60px auto"><h3>دخول الإدارة</h3><input id="pw" type="password" placeholder="كلمة المرور"><button class="btn" onclick="doLogin()">دخول</button></div></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,7 +30,7 @@ const api=(u,m='GET',b)=>fetch(u,{method:m,headers:{'content-type':'application/
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)};
 const ST={new:'جديد',confirmed:'مؤكد',preparing:'قيد التجهيز',shipping:'قيد التوصيل',delivered:'مسلّم',cancelled:'ملغي'};
 const TABS={dash:'الرئيسية',orders:'الطلبات',products:'المنتجات',cats:'الأقسام',banners:'البنرات',media:'مكتبة الصور',customers:'العملاء',settings:'الإعدادات'};
-async function showAdmin(){try{const st=await api('/api/settings');for(const k of ['primary','accent','dark'])if(st[k])document.documentElement.style.setProperty('--'+k,st[k])}catch(e){}$('nav').hidden=false;$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button id="t_${k}" onclick="go('${k}')">${v}</button>`).join('')+'<button onclick="api(\'/api/logout\',\'POST\').then(()=>location.reload())">خروج</button>';go('dash')}
+async function showAdmin(){try{const st=await api('/api/settings');for(const k of ['primary','accent','dark'])if(st[k])document.documentElement.style.setProperty('--'+k,st[k])}catch(e){}if(!$('adminHead'))document.body.insertAdjacentHTML('afterbegin',`<header class="admin-head" id="adminHead"><div class="admin-brand">🌿 <span>سيد العطار<small>لوحة إدارة المتجر</small></span></div><a href="/" target="_blank">المتجر ↗</a></header>`);$('nav').hidden=false;$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button id="t_${k}" onclick="go('${k}')">${({dash:'⌂',orders:'▤',products:'▣',cats:'▦',banners:'▧',media:'▨',customers:'♙',settings:'⚙'})[k]}<br>${v}</button>`).join('')+'<button onclick="api(\'/api/logout\',\'POST\').then(()=>location.reload())">↪<br>خروج</button>';go('dash')}
 async function doLogin(){try{await api('/api/admin/login','POST',{password:$('pw').value});await showAdmin()}catch(e){toast(e.message)}}
 (async()=>{try{const me=await api('/api/me');if(me.role==='admin')await showAdmin()}catch(e){}})();
 async function go(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));try{$('m').innerHTML=await V[t]()}catch(e){toast(e.message)}}
