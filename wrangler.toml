@@ -10,10 +10,10 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "sayyid-alattar-store"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "sayed-alattar-store"
+database_id = "36de6e51-1f92-4b15-82b3-7e5a364b9f98"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "IMAGES"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "5d577c76698145ccacc552bc833146d2"
