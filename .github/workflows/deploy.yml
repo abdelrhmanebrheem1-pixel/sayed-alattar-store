@@ -16,7 +16,13 @@ jobs:
       - run: npm install
       - run: npm run check
       - run: npm test
-      - name: Apply D1 migrations\n        uses: cloudflare/wrangler-action@v3\n        with:\n          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}\n          accountId: "9f1d4b39a8c9acf495af9365fb2de3f7"\n          command: d1 migrations apply sayed-alattar-store --remote\n      - name: Deploy Worker and static assets
+      - name: Apply D1 migrations
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "9f1d4b39a8c9acf495af9365fb2de3f7"
+          command: d1 migrations apply sayed-alattar-store --remote
+      - name: Deploy Worker and static assets
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
