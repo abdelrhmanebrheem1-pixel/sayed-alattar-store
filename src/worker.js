@@ -8,7 +8,7 @@ export const round=n=>Math.round((n+Number.EPSILON*Math.abs(n))*100)/100;
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
 const str=(v,m=500)=>String(v??'').trim().slice(0,m);
 const FP=`COALESCE((SELECT new_price FROM offers o WHERE o.product_id=p.id AND o.is_active=1 AND (o.starts_at IS NULL OR o.starts_at<=datetime('now')) AND (o.ends_at IS NULL OR o.ends_at>=datetime('now'))),p.price)`;
-const PSEL=`SELECT p.id,p.name,p.description,p.price,p.compare_price,p.category_id,p.sku,p.unit,p.step,p.image_id,p.track_stock,p.is_active,p.is_featured,${FP} AS final_price,COALESCE(i.qty,0) AS stock FROM products p LEFT JOIN inventory i ON i.product_id=p.id`;
+const PSEL=`SELECT p.id,p.name,p.description,p.price,p.compare_price,p.category_id,p.sku,p.sale_method,p.unit,p.min_qty,p.max_qty,p.step,p.image_id,p.track_stock,p.is_active,p.is_featured,${FP} AS final_price,COALESCE(i.qty,0) AS stock FROM products p LEFT JOIN inventory i ON i.product_id=p.id`;
 async function rl(env,req,key,max){const k=`rl:${key}:${req.headers.get('cf-connecting-ip')||'x'}:${Math.floor(Date.now()/60000)}`;const c=num(await env.IMAGES.get(k))+1;if(c>max)return false;await env.IMAGES.put(k,String(c),{expirationTtl:120});return true}
 async function session(env,req){const m=(req.headers.get('cookie')||'').match(/sid=([a-f0-9]{64})/);if(!m)return null;return await env.DB.prepare(`SELECT role,customer_id FROM admin_sessions WHERE token_hash=?1 AND expires_at>datetime('now')`).bind(await sha(m[1])).first()}
 async function login(env,role,cid){const t=hex(crypto.getRandomValues(new Uint8Array(32)));await env.DB.prepare(`INSERT INTO admin_sessions(token_hash,role,customer_id,expires_at) VALUES(?1,?2,?3,datetime('now','+7 days'))`).bind(await sha(t),role,cid).run();return{'set-cookie':`sid=${t}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`}}
@@ -26,7 +26,7 @@ async function createOrder(env,b,cid){
  for(const it of b.items){const q=round(num(it.qty));if(!(q>0)||q>10000)return J({error:'كمية غير صالحة'},400);
   const p=await env.DB.prepare(PSEL+` WHERE p.id=?1 AND p.is_active=1`).bind(num(it.id)).first();
   if(!p)return J({error:'منتج غير متاح'},400);
-  if(Math.abs(q/p.step-Math.round(q/p.step))>1e-6)return J({error:`الكمية لـ ${p.name} يجب أن تكون من مضاعفات ${p.step}`},400);
+  if(q<p.min_qty)return J({error:`أقل كمية لمنتج ${p.name} هي ${p.min_qty} ${p.unit}`},400);\n  if(p.max_qty>0&&q>p.max_qty)return J({error:`أقصى كمية لمنتج ${p.name} هي ${p.max_qty} ${p.unit}`},400);\n  if(Math.abs(q/p.step-Math.round(q/p.step))>1e-6)return J({error:`الكمية لـ ${p.name} يجب أن تكون من مضاعفات ${p.step}`},400);
   if(p.track_stock&&p.stock<q)return J({error:`المخزون غير كافٍ: ${p.name}`},409);
   const lt=round(p.final_price*q);sub+=lt;items.push({p,q,lt});}
  sub=round(sub);const total=round(sub+fee);
@@ -50,10 +50,10 @@ async function setStatus(env,id,status){
 
 async function saveProduct(env,b,id){
  const name=str(b?.name,200);if(!name||!(num(b.price,-1)>=0))return J({error:'الاسم والسعر مطلوبان'},400);
- const f=[name,str(b.description,3000),num(b.price),b.compare_price?num(b.compare_price):null,b.category_id?num(b.category_id):null,str(b.sku,60)||null,str(b.unit,30)||'قطعة',num(b.step,1)>0?num(b.step,1):1,str(b.image_id,40)||null,b.track_stock===0?0:1,b.is_active===0?0:1,b.is_featured?1:0];
+ const f=[name,str(b.description,3000),num(b.price),b.compare_price?num(b.compare_price):null,b.category_id?num(b.category_id):null,str(b.sku,60)||null,['weight','piece','pack'].includes(b.sale_method)?b.sale_method:'piece',str(b.unit,30)||'قطعة',Math.max(0,num(b.min_qty,1)),Math.max(0,num(b.max_qty,0)),num(b.step,1)>0?num(b.step,1):1,str(b.image_id,40)||null,b.track_stock===0?0:1,b.is_active===0?0:1,b.is_featured?1:0];
  try{
-  if(!id){const r=await env.DB.prepare(`INSERT INTO products(name,description,price,compare_price,category_id,sku,unit,step,image_id,track_stock,is_active,is_featured) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)`).bind(...f).run();id=r.meta.last_row_id;await env.DB.prepare(`INSERT INTO inventory(product_id,qty) VALUES(?1,?2)`).bind(id,Math.max(0,num(b.stock))).run();}
-  else{await env.DB.prepare(`UPDATE products SET name=?1,description=?2,price=?3,compare_price=?4,category_id=?5,sku=?6,unit=?7,step=?8,image_id=?9,track_stock=?10,is_active=?11,is_featured=?12 WHERE id=?13`).bind(...f,id).run();
+  if(!id){const r=await env.DB.prepare(`INSERT INTO products(name,description,price,compare_price,category_id,sku,sale_method,unit,min_qty,max_qty,step,image_id,track_stock,is_active,is_featured) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)`).bind(...f).run();id=r.meta.last_row_id;await env.DB.prepare(`INSERT INTO inventory(product_id,qty) VALUES(?1,?2)`).bind(id,Math.max(0,num(b.stock))).run();}
+  else{await env.DB.prepare(`UPDATE products SET name=?1,description=?2,price=?3,compare_price=?4,category_id=?5,sku=?6,sale_method=?7,unit=?8,min_qty=?9,max_qty=?10,step=?11,image_id=?12,track_stock=?13,is_active=?14,is_featured=?15 WHERE id=?16`).bind(...f,id).run();
    const cur=(await env.DB.prepare(`SELECT qty FROM inventory WHERE product_id=?1`).bind(id).first())?.qty??0,nq=Math.max(0,num(b.stock,cur));
    if(nq!==cur)await env.DB.batch([env.DB.prepare(`INSERT OR REPLACE INTO inventory(product_id,qty) VALUES(?1,?2)`).bind(id,nq),env.DB.prepare(`INSERT INTO inventory_movements(product_id,delta,reason) VALUES(?1,?2,'admin')`).bind(id,nq-cur)]);}
   if(num(b.offer_price,-1)>=0&&b.offer_price!==''&&b.offer_price!==null)await env.DB.prepare(`INSERT INTO offers(product_id,new_price,starts_at,ends_at,is_active) VALUES(?1,?2,?3,?4,1) ON CONFLICT(product_id) DO UPDATE SET new_price=?2,starts_at=?3,ends_at=?4,is_active=1`).bind(id,num(b.offer_price),b.offer_start||null,b.offer_end||null).run();
